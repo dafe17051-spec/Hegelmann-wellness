@@ -188,6 +188,27 @@ td.c.x{color:var(--fg3);font-weight:400}
 /* ---- attention ---- */
 #detalle{scroll-margin-top:140px}
 .srows{display:flex;flex-direction:column}
+.gygrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.gyrows{display:flex;flex-direction:column;gap:6px}
+.gyrow{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:'n name name b' '. d p .';gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}.gyrow:last-child{border-bottom:0}.gyrow .gyn{grid-area:n}.gyrow input[id$='n']{grid-area:name}.gyrow input[id$='d']{grid-area:d}.gyrow input[id$='p']{grid-area:p}.gyrow .gyb{grid-area:b}
+.gyrow input{width:100%;min-width:0}
+.gyb{display:flex;gap:4px}
+.gyn{font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;text-align:center}
+.chip .cn{font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+.chip.other{color:var(--fg3)} .chip .cg{font-size:11px;font-weight:700;margin-left:4px;color:var(--fg2)}
+.gyhead{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--navy);color:var(--on-navy);padding:16px}
+.gyhead .muted,.gyhead .small{color:var(--on-navy2)}
+.gyhead>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gyg b{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.gyfirst{font-size:20px;font-weight:600;line-height:1.25}
+.gylist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gylist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.gylist li:first-child{border-top:0}
+.gylist li.first .gyn{background:var(--hi);color:#01254F}
+.gylist .gyn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--surface2)}
+.gyx{display:flex;flex-direction:column;min-width:0}
+.gykg{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 84px auto 30px;gap:8px;align-items:center;padding-block:10px;border-top:1px solid var(--line)}
 .srow:first-child{border-top:0;padding-top:0}
 .srow>span:first-child{display:flex;flex-direction:column;min-width:0}
@@ -293,8 +314,8 @@ var COLLS=["players","wellness","rpe","chats","config"];
 var APP_URL="https://dafe17051-spec.github.io/Hegelmann-wellness/";
 var API="https://qzmnfxujyxtsshrmyhkc.supabase.co/rest/v1/rpc/",KEY="sb_publishable_iZS_6Vdo-loKba416ioBZg_Y5BHR-im";
 var EXS=[["squat","Back squat"],["bench","Bench press"],["benchpull","Bench pull"],["hipthrust","Hip thrust"],["deadlift","Deadlift"]],PCTS=[100,90,80,70,60];
-var S={sess:{},onerm:[],tdate:today(),rm:null,role:null,code:null,tab:"panel",date:today(),me:null,pv:"home",sp:null,chat:null,players:{},wellness:{},rpe:{},chats:{},confirm:null,sent:null,loginErr:""};
-var D={sd:{},rmd:{},w:null,r:null,msg:"",np:{name:"",num:"",pos:"CM"},code:"",newcode:""};
+var S={gym:{},pgym:[],gdate:today(),sess:{},onerm:[],tdate:today(),rm:null,role:null,code:null,tab:"panel",date:today(),me:null,pv:"home",sp:null,chat:null,players:{},wellness:{},rpe:{},chats:{},confirm:null,sent:null,loginErr:""};
+var D={g:null,gdirty:false,sd:{},rmd:{},w:null,r:null,msg:"",np:{name:"",num:"",pos:"CM"},code:"",newcode:""};
 var dbState="idle",lastSync=null,busy=0;
 
 /* ---------- utilidades ---------- */
@@ -315,7 +336,7 @@ function sd(a){if(a.length<2)return 0;var m=mean(a);return Math.sqrt(a.reduce(fu
 function plist(){return Object.keys(S.players).map(function(id){var p=S.players[id];p.id=id;return p}).sort(function(a,b){return (+a.num||999)-(+b.num||999)||String(a.name).localeCompare(b.name)})}
 function activos(){return plist().filter(function(p){return p.status!=="baja"})}
 var IC={check:"M5 12.5l4.5 4.5L19 7.5",chev:"M9 6l6 6-6 6",back:"M15 6l-6 6 6 6",pulse:"M3 12h4l2.5-6 4 12 2.5-6H21",
- gauge:"M4.5 17a8 8 0 1 1 15 0M12 16l3.5-5",lift:"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11",chat:"M4 5h16v11H9.5L4 20z",
+ gauge:"M4.5 17a8 8 0 1 1 15 0M12 16l3.5-5",list:"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",up:"M6 15l6-6 6 6",dn:"M6 9l6 6 6-6",plus:"M12 5v14M5 12h14",lift:"M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11",chat:"M4 5h16v11H9.5L4 20z",
  mega:"M3.5 10v4h3l7 4.5v-13L6.5 10zM17 9.5a3.5 3.5 0 0 1 0 5",out:"M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",clock:"M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 7.5V12l3 2",
  info:"M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 11v5.5M12 7.6v.4",alert:"M12 4l9 16H3zM12 10v4.5M12 17.2v.3",send:"M4 12l16-8-5.5 16-3-6.5z",
  copy:"M9 9h11v11H9zM5 15V4h11",down:"M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14",chevl:"M15 6l-6 6 6 6",chevr:"M9 6l6 6-6 6",x:"M6 6l12 12M18 6L6 18"};
@@ -369,7 +390,8 @@ function refresh(days){if(!S.role)return Promise.resolve();
   var p=S.role==="staff"?rpc("staff_state",{p_code:S.code,p_days:typeof days==="number"?days:60}).then(mapStaff):rpc("player_state",{p_code:S.code}).then(mapPlayer);
   var q=rpc(S.role==="staff"?"staff_onerm":"player_onerm",{p_code:S.code}).then(function(j){S.onerm=j||[]},noop);
   var q2=S.role==="staff"?rpc("staff_sessions",{p_code:S.code,p_days:typeof days==="number"?days:60}).then(function(j){var o={};(j||[]).forEach(function(x){o[x.date+"_"+x.tipo]=x.min});S.sess=o},noop):null;
-  return Promise.all([p,q,q2]).then(function(){dbState="ok";lastSync=new Date();render()},function(e){if(e.auth)logout("Your code is no longer valid. Ask the fitness coach for a new one.");else{dbState="offline";render()}})}
+  var q3=rpc(S.role==="staff"?"staff_gym":"player_gym",{p_code:S.code}).then(function(j){if(S.role==="staff"){var o={};(j||[]).forEach(function(x){o[x.date]={title:x.title,groups:x.groups||[]}});S.gym=o}else S.pgym=j||[]},noop);
+  return Promise.all([p,q,q2,q3]).then(function(){dbState="ok";lastSync=new Date();render()},function(e){if(e.auth)logout("Your code is no longer valid. Ask the fitness coach for a new one.");else{dbState="offline";render()}})}
 function store(v){try{if(v)localStorage.setItem("hw_code",v);else localStorage.removeItem("hw_code")}catch(x){}}
 function doLogin(code){code=(code||"").trim().toUpperCase();if(!code)return;dbState="loading";S.loginErr="";render();
   rpc("login",{p_code:code}).then(function(j){
@@ -381,7 +403,7 @@ function savePlayer(id,patch){var p=S.players[id],k;for(k in patch)p[k]=patch[k]
   return call("staff_save_player",{p_id:id,p_name:p.name,p_num:p.num==null?null:+p.num,p_pos:p.pos,p_status:p.status,p_note:p.note||""}).then(refresh,function(){refresh()})}
 
 /* ---------- pestañas ---------- */
-var TABS=[["panel","Dashboard"],["plantilla","Squad"],["tests","Tests"],["chat","Chat"],["datos","Data"]];
+var TABS=[["panel","Dashboard"],["plantilla","Squad"],["tests","Tests"],["gym","Gym"],["chat","Chat"],["datos","Data"]];
 function renderTabs(){var el=document.getElementById("tabs");
   if(S.role==="staff"){var u=unreadStaffAll();el.hidden=false;
     el.innerHTML=TABS.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'" aria-current="'+(S.tab===t[0])+'">'+t[1]+(t[0]==="chat"&&u?'<span class="badge">'+u+'</span>':'')+'</button>'}).join("")}
@@ -404,6 +426,7 @@ function vJugador(){
      task("wellness","pulse","Wellness","Before training · 1 minute",w?'<span class="pill g">Sent</span>':'<span class="pill a">Pending</span>')+
      task("rpe","gauge","Session RPE","10 to 30 minutes after finishing",rs.length?'<span class="pill g">'+rs.length+' sent</span>':'<span class="pill n">Not sent</span>')+
      task("report","lift","Test report","Your 1RM and training weights",EXS.some(function(e){return rmLatest(S.me)[e[0]]})?'<span class="pill g">Ready</span>':'<span class="pill n">No tests yet</span>')+
+     (function(){var nx=nextGym();return task("gym","list","Gym session",nx?esc(gymWhen(nx.date))+' · Group '+esc(nx.group)+(nx.ex&&nx.ex[0]?' · start at '+esc(nx.ex[0].n):''):"Your group and exercise order",nx?'<span class="pill '+(nx.date===today()?"a":"g")+'">'+(nx.date===today()?"Today":nx.date===addDays(today(),1)?"Tomorrow":"Planned")+'</span>':'<span class="pill n noi">None planned</span>')})()+
      task("chat","chat","Messages","Chat with the fitness coach",u?'<span class="badge">'+u+' new</span>':'<span class="pill n noi">Up to date</span>')+
      '</div>';
   }
@@ -418,6 +441,7 @@ function vJugador(){
      '<label class="f">Comment for the staff (optional)<textarea id="w-c" data-bind="w.c" maxlength="300">'+esc(w2.c)+'</textarea></label></div>'+
      '<div class="row"><button class="btn pri" data-act="saveW" '+(ok?'':'disabled')+'>'+(ex?'Update wellness':'Send wellness')+'</button>'+(ok?'':'<span class="muted small">Answer all 5 questions to send.</span>')+'</div></div>';
   }
+  if(S.pv==="gym")return back+'<div class="head"><h2>Gym session</h2><span class="muted small">'+esc(p.name)+'</span></div>'+vPlayerGym();
   if(S.pv==="report")return back+'<div class="head"><h2>Test report</h2><span class="muted small">'+esc(p.name)+'</span></div>'+report(S.me);
   if(S.pv==="rpe"){var r=D.r,okr=!!r.rpe;
     return back+'<div class="card"><h2>Session RPE</h2>'+
@@ -567,7 +591,7 @@ function render(){
   renderTabs();var h,wait='<div class="card"><p class="muted">Loading…</p></div>';
   if(!S.role)h=dbState==="loading"?wait:vLogin();
   else if(dbState==="loading"&&!Object.keys(S.players).length)h=wait;
-  else h=S.role==="player"?vJugador():({panel:vPanel,plantilla:vPlantilla,tests:vTests,chat:vChat,datos:vDatos}[S.tab])();
+  else h=S.role==="player"?vJugador():({panel:vPanel,plantilla:vPlantilla,tests:vTests,gym:vGym,chat:vChat,datos:vDatos}[S.tab])();
   if(S.role&&dbState==="offline")h=note("Offline. What you see may be out of date and sending may fail.",true)+h;
   var vk=[S.role,S.tab,S.pv,S.rm,S.chat?1:0].join("|");
   app.innerHTML=h;
@@ -591,6 +615,39 @@ function rmHistory(pid){var by={};S.onerm.forEach(function(r){if(r.pid===pid)(by
   return '<div class="card"><h3>Test history · staff only</h3><div class="tw"><table><thead><tr><th>Test date</th>'+EXS.map(function(e){return '<th>'+e[1]+'</th>'}).join("")+'<th></th></tr></thead><tbody>'+ds.map(function(d){
     return '<tr><td>'+fd(d)+' '+d.slice(0,4)+'</td>'+EXS.map(function(e){return '<td>'+(by[d][e[0]]!=null?kg(+by[d][e[0]])+' kg':'<span class="muted">–</span>')+'</td>'}).join("")+
      '<td>'+(S.confirm==="rmdel-"+d?'<button class="btn sm danger" data-act="delrm" data-v="'+d+'">Confirm delete</button> <button class="btn sm" data-act="confirm" data-v="">Cancel</button>':'<button class="btn sm" data-act="confirm" data-v="rmdel-'+d+'">Delete test</button>')+'</td></tr>'}).join("")+'</tbody></table></div><p class="muted small">Deleting a test removes all its values for this player. If it was the latest test, the report goes back to the previous one. To fix a single value, type the right number in Tests with the same test date and save.</p></div>'}
+/* ---------- gym ---------- */
+var GYM_EX=["Back squat","Front squat","Bench press","Bench pull","Hip thrust","Deadlift","Trap bar deadlift","Romanian deadlift","Bulgarian split squat","Reverse lunge","Step-up","Pull-up","Inverted row","Overhead press","Nordic hamstring","Copenhagen plank","Calf raise","Pallof press","Plank","Box jump","CMJ","Med ball throw","Hamstring bridge","Mobility"];
+function gymWhen(d){return d===today()?"Today":d===addDays(today(),1)?"Tomorrow":fd(d)}
+function nextGym(){var t=today(),a=(S.pgym||[]).filter(function(x){return x.date>=t});return a[0]||null}
+function exKg(name,pct){if(!pct||!S.me)return null;var key=null;EXS.forEach(function(e){if(e[1].toLowerCase()===String(name||"").trim().toLowerCase())key=e[0]});if(!key)return null;var r=rmLatest(S.me)[key];return r?plate(r.kg*pct/100):null}
+function vPlayerGym(){var t=today(),a=(S.pgym||[]).filter(function(x){return x.date>=t});
+  if(!a.length)return '<div class="card"><p class="muted">No gym session planned for you yet. When the coach assigns you to a group it will appear here, with the exercise you start at.</p></div>';
+  return a.map(function(x){var ex=x.ex||[],first=ex[0];
+    return '<div class="card"><div class="row between"><h3>'+esc(gymWhen(x.date))+(x.date!==t&&x.date!==addDays(t,1)?'':' · '+fd(x.date))+(x.title?' · '+esc(x.title):'')+'</h3><span class="muted small">'+x.size+(x.size===1?" player":" players")+' in your group</span></div>'+
+     '<div class="gyhead"><div class="gyg"><span class="small muted">Group</span><b>'+esc(x.group)+'</b></div><div><span class="small muted">Start at</span><b class="gyfirst">'+(first?esc(first.n):'To be confirmed')+'</b>'+(first&&first.d?'<span class="muted">'+esc(first.d)+'</span>':'')+'</div></div>'+
+     (ex.length?'<ol class="gylist">'+ex.map(function(e,i){var kg=exKg(e.n,+e.p);return '<li'+(i===0?' class="first"':'')+'><span class="gyn">'+(i+1)+'</span><span class="gyx"><b>'+esc(e.n||"Exercise")+'</b><span class="muted small">'+esc([e.d,e.p?e.p+"% 1RM":""].filter(Boolean).join(" · "))+(e.note?' · '+esc(e.note):'')+'</span></span>'+(kg?'<span class="gykg">'+kg2(kg)+' kg</span>':'')+'</li>'}).join("")+'</ol>':'<p class="muted">The coach has not added the exercises yet.</p>')+
+     ((x.groups||[]).length>1?'<p class="muted small">Other groups start at: '+esc(x.groups.filter(function(g){return g.name!==x.group}).map(function(g){return g.name+" "+(g.first||"–")}).join(" · "))+'</p>':'')+'</div>'}).join("")}
+function kg2(x){return String(Math.round(x*10)/10)}
+function gBlank(){return [{name:"A",ex:[],players:[]},{name:"B",ex:[],players:[]},{name:"C",ex:[],players:[]}]}
+function loadG(d){var s=S.gym[d];D.g={date:d,title:s?s.title:"",groups:s?clone(s.groups):gBlank(),saved:!!s};D.gdirty=false}
+function gState(){return D.gdirty?'<span class="pill a">Unsaved changes</span>':D.g.saved?'<span class="pill g">Saved · players can see it</span>':'<span class="pill n noi">Not saved yet</span>'}
+function vGym(){var d=S.gdate;if(!D.g||D.g.date!==d||!D.gdirty)loadG(d);var g=D.g,ps=activos(),where={};
+  g.groups.forEach(function(gr){gr.players.forEach(function(id){where[id]=gr.name})});
+  var un=ps.filter(function(p){return !where[p.id]}),prev=Object.keys(S.gym).filter(function(x){return x<d}).sort().pop();
+  var h='<div class="head"><div><h2>Gym session</h2><p class="muted">'+fd(d)+(d===today()?" · today":d===addDays(today(),1)?" · tomorrow":"")+'</p></div><div class="row" style="gap:6px"><button class="btn icon" data-act="gday" data-v="-1" aria-label="Previous day">'+ic("chevl")+'</button><input type="date" id="g-date" data-bind="gdate" value="'+d+'" aria-label="Day"><button class="btn icon" data-act="gday" data-v="1" aria-label="Next day">'+ic("chevr")+'</button></div></div>';
+  h+='<div class="card"><div class="row" style="align-items:flex-end"><label class="f" style="flex:1 1 240px">Session title (optional)<input type="text" id="g-title" value="'+esc(g.title)+'" maxlength="80" placeholder="e.g. Lower body strength · MD-4"></label><span id="gstate">'+gState()+'</span></div>'+
+   '<div class="row"><button class="btn pri" data-act="gsave">'+ic("check","sm")+'Save session</button>'+(prev?'<button class="btn" data-act="gcopy" data-v="'+prev+'">'+ic("copy","sm")+'Copy groups from '+fd(prev)+'</button>':'')+(g.groups.length<6?'<button class="btn" data-act="gaddgroup">'+ic("plus","sm")+'Add group</button>':'')+
+   (g.saved?(S.confirm==="gdel"?'<button class="btn danger" data-act="gdelsess">Confirm delete session</button>':'<button class="btn" data-act="confirm" data-v="gdel">Delete session</button>'):'')+'</div>'+
+   '<p class="muted small">Write the exercises of each group in the order they do them: the first one is where the group starts. Players see their group and order from the day before. With a % of 1RM on Back squat, Bench press, Bench pull, Hip thrust or Deadlift, each player also sees their own kg.</p>'+
+   (un.length?note('<b>'+un.length+(un.length===1?' player':' players')+' without a group:</b> '+esc(un.map(function(p){return p.name}).join(", "))):'')+'</div>';
+  h+='<datalist id="exlist">'+GYM_EX.map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist><div class="gygrid">'+g.groups.map(function(gr,gi){
+    return '<div class="card gycard"><div class="row between"><h2>Group '+esc(gr.name)+'</h2><span class="row" style="gap:6px"><span class="muted small">'+gr.players.length+(gr.players.length===1?" player":" players")+'</span>'+(g.groups.length>1?'<button class="btn sm icon" data-act="gdelgroup" data-v="'+gi+'" aria-label="Remove group '+esc(gr.name)+'">'+ic("x","sm")+'</button>':'')+'</span></div>'+
+     '<h3>Exercise order</h3><div class="gyrows">'+(gr.ex.length?gr.ex.map(function(e,ei){var id="g-"+gi+"-"+ei+"-";
+       return '<div class="gyrow"><span class="gyn">'+(ei+1)+'</span><input type="text" id="'+id+'n" list="exlist" value="'+esc(e.n)+'" placeholder="Exercise" maxlength="60" aria-label="Exercise '+(ei+1)+'"><input type="text" id="'+id+'d" value="'+esc(e.d)+'" placeholder="3 × 6" maxlength="40" aria-label="Sets and reps"><input type="number" id="'+id+'p" value="'+esc(e.p)+'" placeholder="% 1RM" min="1" max="120" inputmode="numeric" aria-label="% 1RM"><span class="gyb"><button class="btn sm icon" data-act="gmove" data-v="'+gi+':'+ei+':-1" aria-label="Move up"'+(ei?'':' disabled')+'>'+ic("up","sm")+'</button><button class="btn sm icon" data-act="gmove" data-v="'+gi+':'+ei+':1" aria-label="Move down"'+(ei<gr.ex.length-1?'':' disabled')+'>'+ic("dn","sm")+'</button><button class="btn sm icon" data-act="gdelex" data-v="'+gi+':'+ei+'" aria-label="Remove exercise">'+ic("x","sm")+'</button></span></div>'}).join(""):'<p class="muted small">No exercises yet.</p>')+'</div>'+
+     '<div><button class="btn sm" data-act="gaddex" data-v="'+gi+'">'+ic("plus","sm")+'Add exercise</button></div>'+
+     '<h3>Players</h3><div class="chips">'+ps.map(function(p){var w=where[p.id],on=w===gr.name;return '<button class="chip'+(on?" on":"")+(w&&!on?" other":"")+'" data-act="gplayer" data-v="'+gi+':'+p.id+'" aria-pressed="'+on+'">'+(p.num?'<span class="cn">'+esc(p.num)+'</span>':'')+esc(p.name)+(w&&!on?' <span class="cg">'+esc(w)+'</span>':'')+'</button>'}).join("")+'</div></div>'}).join("")+'</div>';
+  return h}
+function gTouch(){D.gdirty=true;var e=document.getElementById("gstate");if(e)e.innerHTML=gState()}
 function vTests(){var ps=activos(),d=S.tdate;
   if(S.rm&&S.players[S.rm])return '<div class="row between"><h2>Test report · '+esc(S.players[S.rm].name)+'</h2><button class="btn sm" data-act="rm" data-v="">'+ic("back","sm")+'Back to tests</button></div><p class="muted small">This is exactly what the player sees.</p>'+report(S.rm)+rmHistory(S.rm);
   if(!ps.length)return '<div class="card"><h2>Strength tests</h2><p class="muted">Add players in Squad first.</p></div>';
@@ -606,10 +663,11 @@ function vTests(){var ps=activos(),d=S.tdate;
 function setPath(path,val){var a=path.split(".");if(a.length===1){if(a[0]==="date"){S.date=val;D.sd={}}else if(a[0]==="tdate"){S.tdate=val;D.rmd={}}else D[a[0]]=val}else D[a[0]][a[1]]=val}
 function openW(date){var e=wOf(S.me,date);D.w=e?{date:date,s:e.s,f:e.f,d:e.d,e:e.e,a:e.a,h:e.h||"",zona:(e.zona||[]).slice(),c:e.c||""}:{date:date,s:0,f:0,d:0,e:0,a:0,h:"",zona:[],c:""}}
 function noop(){}
+function confirmLeave(){if(S.confirm==="gleave"){S.confirm=null;return true}S.confirm="gleave";toast("Unsaved gym changes. Press again to leave without saving");render();return false}
 function markReadPlayer(pid){if(!unreadPlayer(pid))return;var now=Date.now();if(S.chats[pid])S.chats[pid].readPlayer=now;if(S.chats.team){S.chats.team.reads=S.chats.team.reads||{};S.chats.team.reads[pid]=now}call("player_mark_read").catch(noop)}
 function markReadStaff(id){if(id==="team"||!unreadStaff(id))return;S.chats[id].readStaff=Date.now();call("staff_mark_read",{p_player:id}).catch(noop)}
 var ACT={
- tab:function(v){S.tab=v;S.confirm=null},
+ tab:function(v){if(S.tab==="gym"&&v!=="gym"&&D.gdirty&&!confirmLeave())return "norender";S.tab=v;if(S.confirm!=="gleave")S.confirm=null},
  login:function(){doLogin(D.code);return "norender"},
  logout:function(){logout();return "norender"},
  pv:function(v){S.pv=v;D.msg="";S.confirm=null;if(v!=="home")S.sent=null;if(v==="wellness")openW(today());if(v==="rpe")D.r={date:today(),tipo:"Pitch",rpe:0};if(v==="chat")markReadPlayer(S.me)},
@@ -624,6 +682,17 @@ var ACT={
  send:function(){var tx=(D.msg||"").trim();if(!tx)return;var staff=S.role==="staff",id=staff?S.chat:S.me;if(!id)return;
    var c=S.chats[id]||(S.chats[id]={msgs:[]});c.msgs.push({t:Date.now(),from:staff?"staff":"player",text:tx});D.msg="";
    (staff?call("staff_send",{p_player:id==="team"?null:id,p_body:tx}):call("player_send",{p_body:tx})).then(refresh,function(){if(!S.role)return;D.msg=tx;c.msgs.pop();render()})},
+ gday:function(v){if(D.gdirty&&!confirmLeave())return;S.gdate=addDays(S.gdate,+v);D.g=null;D.gdirty=false;S.confirm=null},
+ gaddex:function(gi){D.g.groups[+gi].ex.push({n:"",d:"",p:""});D.gdirty=true;setTimeout(function(){var gr=D.g.groups[+gi],el=document.getElementById("g-"+gi+"-"+(gr.ex.length-1)+"-n");if(el)el.focus()},0)},
+ gdelex:function(v){var a=v.split(":");D.g.groups[+a[0]].ex.splice(+a[1],1);D.gdirty=true},
+ gmove:function(v){var a=v.split(":"),ex=D.g.groups[+a[0]].ex,i=+a[1],j=i+(+a[2]);if(j<0||j>=ex.length)return;var t=ex[i];ex[i]=ex[j];ex[j]=t;D.gdirty=true},
+ gaddgroup:function(){var used=D.g.groups.map(function(g){return g.name}),n="ABCDEFGH".split("").filter(function(c){return used.indexOf(c)<0})[0];D.g.groups.push({name:n,ex:[],players:[]});D.gdirty=true},
+ gdelgroup:function(gi){D.g.groups.splice(+gi,1);D.gdirty=true},
+ gplayer:function(v){var a=v.split(":"),gi=+a[0],pid=a[1],gr=D.g.groups[gi],on=gr.players.indexOf(pid)>=0;D.g.groups.forEach(function(g){var k=g.players.indexOf(pid);if(k>=0)g.players.splice(k,1)});if(!on)gr.players.push(pid);D.gdirty=true},
+ gcopy:function(from){var s=S.gym[from];if(!s)return;D.g.groups=clone(s.groups);D.g.title=s.title;D.gdirty=true;toast("Groups copied from "+fd(from)+". Press Save session")},
+ gsave:function(){var g=D.g,d=g.date,groups=g.groups.map(function(gr){return {name:gr.name,ex:gr.ex.filter(function(e){return (e.n||"").trim()}).map(function(e){var o={n:e.n.trim(),d:(e.d||"").trim()};if(+e.p>0)o.p=Math.round(+e.p);return o}),players:gr.players.filter(function(id){return S.players[id]})}});
+   call("staff_save_gym",{p_date:d,p_title:(g.title||"").trim(),p_groups:groups}).then(function(){S.gym[d]={title:(g.title||"").trim(),groups:groups};D.gdirty=false;D.g=null;toast("Gym session for "+fd(d)+" saved");render();return refresh()},noop);return "norender"},
+ gdelsess:function(){var d=S.gdate;S.confirm=null;call("staff_save_gym",{p_date:d,p_title:"",p_groups:null}).then(function(){delete S.gym[d];D.g=null;D.gdirty=false;toast("Session deleted");render();return refresh()},noop);return "norender"},
  day:function(v){S.date=v==="0"?today():addDays(S.date,+v);D.sd={}},
  savesess:function(t){var el=document.getElementById("sd-"+t),x=el?+el.value:0,d=S.date;
    if(!(x>=1&&x<=400&&Math.round(x)===x)){toast("Use whole minutes between 1 and 400");return "norender"}
@@ -661,7 +730,8 @@ var ACT={
 document.addEventListener("click",function(ev){var el=ev.target.closest("[data-act]");if(!el)return;var a=el.getAttribute("data-act");if(!ACT[a]||el.disabled)return;
   if(el.tagName==="TR"&&ev.target.closest("button,select,input"))return;
   var r=ACT[a](el.getAttribute("data-v"),el);if(r!=="norender")render()});
-document.addEventListener("input",function(ev){if(ev.target.id&&ev.target.id.indexOf("rm-")===0){D.rmd[ev.target.id]=ev.target.value;return}if(ev.target.id&&ev.target.id.indexOf("sd-")===0){D.sd[ev.target.id]=ev.target.value;return}var el=ev.target,b=el.getAttribute&&el.getAttribute("data-bind");if(!b)return;setPath(b,el.value);
+document.addEventListener("input",function(ev){var gid=ev.target.id||"";if(gid==="g-title"&&D.g){D.g.title=ev.target.value;gTouch();return}
+  var gm=gid.match(/^g-(\d+)-(\d+)-([ndp])$/);if(gm&&D.g){var ge=D.g.groups[+gm[1]].ex[+gm[2]];if(ge){ge[gm[3]]=ev.target.value;gTouch()}return}if(ev.target.id&&ev.target.id.indexOf("rm-")===0){D.rmd[ev.target.id]=ev.target.value;return}if(ev.target.id&&ev.target.id.indexOf("sd-")===0){D.sd[ev.target.id]=ev.target.value;return}var el=ev.target,b=el.getAttribute&&el.getAttribute("data-bind");if(!b)return;setPath(b,el.value);
   if(b==="w.date"){if(el.value){openW(el.value);render()}}else if(b==="date"||b==="tdate"){if(el.value)render()}});
 document.addEventListener("change",function(ev){var el=ev.target,a=el.getAttribute&&el.getAttribute("data-act-change");if(a==="pstatus")savePlayer(el.getAttribute("data-v"),{status:el.value})});
 document.addEventListener("keydown",function(ev){if(ev.key!=="Enter")return;var id=ev.target.id;if(id==="msg"){ACT.send();render()}else if(id.indexOf("sd-")===0){if(ACT.savesess(id.slice(3))!=="norender")render()}else if(id==="code"){doLogin(D.code)}else if(id==="np-name"||id==="np-num"){ACT.addp();render()}});
